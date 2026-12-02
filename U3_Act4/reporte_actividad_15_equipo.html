@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reporte Actividad 4 — Visualización gráfica de información financiera</title>
+<style>
+  :root {
+    --ink: #111412;
+    --ink2: #4B554E;
+    --line: #DCE1DA;
+    --bg: #F4F6F3;
+    --g7: #0E5C37;
+    --g6: #16874F;
+    --g1: #E3F3EA;
+    --r6: #C62828;
+    --r1: #FDEAEA;
+    --b7: #0C447C;
+    --b1: #E6EFFA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: #EAEDE8;
+    font-size: 10.5pt;
+    line-height: 1.42;
+    padding: 20px;
+  }
+  .doc {
+    max-width: 920px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 28px 34px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+  }
+  .print-tip {
+    max-width: 920px;
+    margin: 0 auto 12px;
+    background: #111412;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 9.5pt;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .print-tip button {
+    background: #16874F;
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  h1, h2, h3 { color: var(--ink); font-weight: 700; }
+  h2 {
+    font-size: 13pt;
+    margin: 18px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--g6);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    break-after: avoid;
+  }
+  h3 { font-size: 10.8pt; margin: 10px 0 6px; color: var(--g7); break-after: avoid; }
+  p { margin-bottom: 8px; }
+  ul { margin: 4px 0 10px 18px; }
+  li { margin-bottom: 3px; }
+  code {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 9pt;
+    background: var(--bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+  }
+
+  /* Portada compacta (8.1) */
+  .cover {
+    border: 1px solid var(--line);
+    border-top: 6px solid var(--g7);
+    border-radius: 10px;
+    padding: 18px 22px;
+    background: linear-gradient(180deg, #F9FBF9 0%, #FFFFFF 100%);
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+  .cover-tag {
+    display: inline-block;
+    background: var(--g1);
+    color: var(--g7);
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .cover h1 { font-size: 17pt; line-height: 1.22; margin-bottom: 6px; }
+  .cover-sub { color: var(--ink2); font-size: 10pt; margin-bottom: 12px; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 16px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+    font-size: 9.5pt;
+  }
+  .meta-grid div strong { color: var(--ink2); font-weight: 600; display: block; font-size: 8.5pt; text-transform: uppercase; }
+
+  /* Diagrama de flujo (8.2) */
+  .flow {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 10px 0 12px;
+    break-inside: avoid;
+  }
+  .flow-box {
+    flex: 1;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 7px;
+    background: var(--bg);
+    text-align: center;
+    font-size: 8.5pt;
+  }
+  .flow-box b { display: block; font-size: 9pt; color: var(--g7); margin-bottom: 3px; }
+  .flow-box.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .flow-box.dark b { color: #8CE0B0; }
+  .flow-arrow { display: flex; align-items: center; font-weight: 700; color: var(--g7); font-size: 12pt; }
+
+  /* Tablas */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+    font-size: 9pt;
+    break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--ink);
+    color: #fff;
+    font-weight: 600;
+    font-size: 8.3pt;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; background: #F1F5F2; }
+  .badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 8pt;
+    font-weight: 700;
+  }
+  .badge.ok { background: var(--g1); color: var(--g7); }
+  .badge.red { background: var(--r1); color: var(--r6); }
+  .badge.info { background: var(--b1); color: var(--b7); }
+
+  /* Figuras (8.4) */
+  .fig {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 10px 0 14px;
+    background: #FCFCFB;
+    break-inside: avoid;
+  }
+  .fig-title { font-weight: 700; font-size: 10pt; color: var(--ink); margin-bottom: 6px; }
+  .fig-img-wrap {
+    border: 1px dashed #B9C2B8;
+    border-radius: 8px;
+    background: #fff;
+    padding: 6px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .fig-img-wrap img {
+    max-width: 100%;
+    max-height: 235px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .fig-fallback {
+    display: none;
+    padding: 18px 12px;
+    color: var(--ink2);
+    font-size: 8.8pt;
+    background: var(--bg);
+    border-radius: 6px;
+  }
+  .qa-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 12px;
+    font-size: 8.8pt;
+  }
+  .qa-item {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+  .qa-item strong { display: block; color: var(--g7); font-size: 8.2pt; text-transform: uppercase; margin-bottom: 2px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; break-inside: avoid; }
+  .box {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #FAFBF9;
+    font-size: 9.2pt;
+  }
+  .page-break { page-break-before: always; break-before: page; }
+
+  @media print {
+    @page { size: letter; margin: 12mm 13mm; }
+    body { background: #fff; padding: 0; font-size: 9.5pt; }
+    .print-tip { display: none !important; }
+    .doc { box-shadow: none; padding: 0; max-width: none; border-radius: 0; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="print-tip">
+  <span><strong>Vista previa de entrega (PDF):</strong> Usa <code>Ctrl + P</code> → <em>Guardar como PDF</em> (tamaño Carta, márgenes predeterminados, gráficos en segundo plano activados).</span>
+  <button type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+</div>
+
+<main class="doc">
+
+  <!-- 8.1 PORTADA -->
+  <section class="cover">
+    <span class="cover-tag">Unidad III · Actividad 4</span>
+    <h1>Visualización gráfica de información financiera</h1>
+    <p class="cover-sub">Implementación de series temporales diarias en GraphQL (Strawberry + SQLAlchemy) y visualización interactiva con Chart.js sobre Finora Dashboard.</p>
+    <div class="meta-grid">
+      <div><strong>Asignatura</strong>Arquitectura de Software / Desarrollo Backend</div>
+      <div><strong>Grupo</strong>[Colocar grupo — Ej. 5°A / 7°B]</div>
+      <div><strong>Fecha de entrega</strong>1 de diciembre de 2026</div>
+      <div><strong>Repositorio GitHub</strong>[Colocar enlace al repositorio GitHub del equipo]</div>
+      <div style="grid-column: 1 / -1">
+        <strong>Integrantes del equipo</strong>
+        1. Albertos Sosa Danna Pamela &nbsp;|&nbsp;
+        2. Cetzal Cetzal Astrit Airan &nbsp;|&nbsp;
+        3. Díaz Anduze Giovana Ruby &nbsp;|&nbsp;
+        4. Semino Alemán Venus Getsemani
+      </div>
+    </div>
+  </section>
+
+  <!-- 8.2 IMPLEMENTACIÓN CON CHART.JS + DIAGRAMA DE FLUJO -->
+  <section>
+    <h2>8.2 Implementación técnica con Chart.js y flujo de arquitectura</h2>
+    <p>Se extendió el backend en <code>U3_Act4/app/series.py</code> y <code>U3_Act4/app/main.py</code> respetando el principio de responsabilidad única (SRP): <code>series.py</code> construye las series diarias en <code>Decimal</code> a 2 decimales y en UTC consistente con <code>balances.py</code>, mientras <code>main.py</code> expone los tipos Strawberry (<code>FinancialPoint</code>, <code>AccountFinancialSeries</code>, <code>CompanyFinancialSeries</code>) y las consultas protegidas <code>accountFinancialSeries</code> y <code>companyFinancialSeries</code>.</p>
+
+    <div class="flow" aria-label="Diagrama de flujo de arquitectura">
+      <div class="flow-box dark">
+        <b>1. Dashboard Web</b>
+        <code>dashboard.html</code><br>+ Chart.js (CDN)<br>Pestaña Gráficas
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">
+        <b>2. API GraphQL</b>
+        Strawberry<br><code>accountFinancialSeries</code><br><code>companyFinancialSeries</code><br><code>generalBalance</code>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">
+        <b>3. Seguridad y Reglas</b>
+        <code>leer_actor</code> (JWT)<br><code>exigir_permisos_balance</code><br><code>series.py</code> / <code>balances.py</code><br><code>fechas.py</code> / <code>moneda.py</code>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">
+        <b>4. ORM SQLAlchemy</b>
+        <code>Account</code><br><code>Transaction</code><br><code>RolePermission</code><br>(<code>is_active=True</code>)
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box dark">
+        <b>5. Base de Datos</b>
+        SQLite<br><code>U3_Act4/sistema.db</code><br>UTC naive + Numeric(10,2)
+      </div>
+    </div>
+
+    <ul>
+      <li><strong>Visualización en <code>dashboard.html</code>:</strong> Menú lateral <em>Gráficas</em> visible solo con <code>accounts.read</code> y <code>transactions.read</code>, selectores de fecha, accesos rápidos (<em>Control: 26-30 oct</em> y <em>Demo: 1-30 nov</em>) y sub-pestañas <em>Por cuenta</em> y <em>Empresa</em>.</li>
+      <li><strong>Buenas prácticas Chart.js:</strong> Se destruye cada instancia previa (<code>.destroy()</code>) antes de redibujar, se desactivan animaciones (<code>animation: false</code>), se muestran ejes en <code>MXN</code>, tooltips con formato <code>$1,234.56 MXN</code> y estados explícitos de carga, error y período vacío.</li>
+    </ul>
+  </section>
+
+  <!-- 8.3 RESUMEN DE DATOS DE PRUEBA -->
+  <section>
+    <h2>8.3 Resumen de datos de prueba reproducibles (<code>preparar_actividad4.py</code>)</h2>
+    <p>El script <code>preparar_actividad4.py</code> (semilla fija <code>random.seed(42)</code>) crea dos empresas aisladas sin alterar roles ni permisos:</p>
+
+    <div class="two-col">
+      <div class="box">
+        <h3>A. Empresa Control Act4 (2026-10-26 al 2026-10-30)</h3>
+        <p style="font-size:8.5pt;color:var(--ink2)">Admin: <code>control.act4@example.com</code> · Consulta: <code>consulta.act4@example.com</code></p>
+        <table>
+          <thead><tr><th>Cuenta</th><th class="num">Inicial</th><th class="num">Ingresos</th><th class="num">Egresos</th><th class="num">Final</th></tr></thead>
+          <tbody>
+            <tr><td>Banco</td><td class="num">1,000.00</td><td class="num">3,000.00</td><td class="num">2,200.00</td><td class="num">1,800.00</td></tr>
+            <tr><td>Caja</td><td class="num">0.00</td><td class="num">500.00</td><td class="num">700.00</td><td class="num" style="color:var(--r6);font-weight:700">-200.00</td></tr>
+            <tr><td>Ahorro</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.00</td></tr>
+            <tr class="total"><td>GLOBAL</td><td class="num">1,000.00</td><td class="num">3,500.00</td><td class="num">2,900.00</td><td class="num">1,600.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="box">
+        <h3>B. Empresa Demo Visualizacion (2026-11-01 al 2026-11-30)</h3>
+        <p style="font-size:8.5pt;color:var(--ink2)">64 movs. activos en 25 días, 6 previos (oct), 5 días vacíos, 3 inactivos excluidos.</p>
+        <table>
+          <thead><tr><th>Cuenta</th><th class="num">Inicial</th><th class="num">Ingresos</th><th class="num">Egresos</th><th class="num">Final</th></tr></thead>
+          <tbody>
+            <tr><td>Banco Principal</td><td class="num">10,000.00</td><td class="num">37,405.00</td><td class="num">19,779.75</td><td class="num">27,625.25</td></tr>
+            <tr><td>Caja Chica</td><td class="num">3,200.00</td><td class="num">15,218.00</td><td class="num">4,490.80</td><td class="num">13,927.20</td></tr>
+            <tr><td>Fondo Ahorro</td><td class="num">8,000.00</td><td class="num">7,786.00</td><td class="num">900.00</td><td class="num">14,886.00</td></tr>
+            <tr><td>Tarjeta Corp.</td><td class="num">-600.00</td><td class="num">3,572.00</td><td class="num">11,134.25</td><td class="num" style="color:var(--r6);font-weight:700">-8,162.25</td></tr>
+            <tr class="total"><td>GLOBAL</td><td class="num">20,600.00</td><td class="num">63,981.00</td><td class="num">36,304.80</td><td class="num">48,276.20</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8.4 GRÁFICAS E INTERPRETACIÓN -->
+  <section class="page-break">
+    <h2>8.4 Gráficas obligatorias e interpretación financiera</h2>
+
+    <!-- Gráfica 1 -->
+    <figure class="fig">
+      <div class="fig-title">Gráfica 1 — Movimientos diarios y saldo acumulado por cuenta (G05: cambio de período a Demo 1–30 nov · Banco Principal)</div>
+      <div class="fig-img-wrap">
+        <img src="evidencias/g05_cambio_periodo_noviembre.png" alt="Gráfica 1: Movimientos y saldo acumulado por cuenta tras cambiar a 1-30 nov"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <div class="fig-fallback">Captura pendiente: guarda la imagen del cambio de período a Demo 1–30 nov (Por cuenta → Banco Principal) en <code>U3_Act4/evidencias/g05_cambio_periodo_noviembre.png</code> y recarga antes de exportar a PDF.</div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-item"><strong>1. Pregunta que responde</strong>¿Cómo variaron los ingresos, egresos y el saldo acumulado diario de <em>Banco Principal</em> al cambiar del período de octubre al período completo de noviembre de 2026?</div>
+        <div class="qa-item"><strong>2. Consulta y campos</strong><code>accountFinancialSeries(accountId, fromDate, toDate)</code> → <code>openingBalance</code>, <code>closingBalance</code>, <code>points { date, totalIncome, totalExpense, net, balance }</code>.</div>
+        <div class="qa-item"><strong>3. Conclusión</strong>Al cambiar el período a <code>2026-11-01..2026-11-30</code>, Chart.js destruye la instancia previa sin encimar barras y muestra los 30 días continuos: inicia en <code>$10,000.00 MXN</code>, alcanza pico el 29-nov (<code>$30,012.50 MXN</code>) y cierra en <code>$27,625.25 MXN</code>.</div>
+        <div class="qa-item"><strong>4. Comprobación vs. balance</strong>El punto final de la serie (<code>27,625.25</code>) coincide al centavo con <code>accountBalance.closingBalance</code>: <code>10,000.00 + 37,405.00 - 19,779.75 = 27,625.25 MXN</code>.</div>
+      </div>
+    </figure>
+
+    <!-- Gráfica 2 -->
+    <figure class="fig">
+      <div class="fig-title">Gráfica 2 — Comparación de saldo inicial vs. saldo final por cuenta (G06: suma de cierres vs. cierre general · Demo 1–30 nov)</div>
+      <div class="fig-img-wrap">
+        <img src="evidencias/g06_comparacion_cuentas_vs_general.png" alt="Gráfica 2: Comparación de balances por cuenta con Tarjeta Corporativa en rojo"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <div class="fig-fallback">Captura pendiente: guarda la imagen de Gráfica 2 (comparación de cuentas en Demo 1–30 nov) en <code>U3_Act4/evidencias/g06_comparacion_cuentas_vs_general.png</code> y recarga antes de exportar a PDF.</div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-item"><strong>1. Pregunta que responde</strong>¿Cómo se compara el saldo inicial contra el saldo final de cada cuenta activa y cómo se comprueba que su suma coincide con el cierre general?</div>
+        <div class="qa-item"><strong>2. Consulta y campos</strong><code>generalBalance(fromDate, toDate)</code> → <code>closingBalance</code> y <code>accounts { accountName, openingBalance, closingBalance, isInRed }</code>.</div>
+        <div class="qa-item"><strong>3. Conclusión</strong>Tres cuentas crecen positivamente (<em>Banco Principal</em> <code>$27,625.25</code>, <em>Caja Chica</em> <code>$13,927.20</code>, <em>Fondo Ahorro</em> <code>$14,886.00</code>), mientras <em>Tarjeta Corporativa</em> cae de <code>-$600.00</code> a <code>-$8,162.25 MXN</code> resaltándose en rojo (<code>accountsInRed = 1</code>).</div>
+        <div class="qa-item"><strong>4. Comprobación vs. balance</strong>La suma algebraica de las 4 barras finales (<code>27,625.25 + 13,927.20 + 14,886.00 - 8,162.25</code>) resulta exactamente <code>$48,276.20 MXN</code>, igual a <code>generalBalance.closingBalance</code> y a <code>companyFinancialSeries.closingBalance</code>.</div>
+      </div>
+    </figure>
+
+    <!-- Gráfica 3 -->
+    <figure class="fig">
+      <div class="fig-title">Gráfica 3 — Comportamiento global de la empresa y 7 KPIs (G04: Empresa Control Act4 · 26–30 oct)</div>
+      <div class="fig-img-wrap">
+        <img src="evidencias/g04_empresa_control.png" alt="Gráfica 3: Comportamiento global de Empresa Control Act4"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <div class="fig-fallback">Captura pendiente: guarda la imagen de la pestaña Empresa (Control 26–30 oct) en <code>U3_Act4/evidencias/g04_empresa_control.png</code> y recarga antes de exportar a PDF.</div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa-item"><strong>1. Pregunta que responde</strong>¿Cómo evolucionaron los ingresos, egresos y el saldo acumulado global de la empresa durante la semana de control?</div>
+        <div class="qa-item"><strong>2. Consulta y campos</strong><code>companyFinancialSeries(fromDate, toDate)</code> + <code>generalBalance</code> (7 KPIs: <code>openingBalance</code>, <code>totalIncome</code>, <code>totalExpense</code>, <code>profit</code>, <code>closingBalance</code>, <code>isInRed</code>, <code>accountsInRed</code>).</div>
+        <div class="qa-item"><strong>3. Conclusión</strong>Partiendo de <code>$1,000.00 MXN</code>, el día 26 recibe ingresos por <code>$3,500.00 MXN</code> (saldo <code>$4,500.00</code>), desciende progresivamente con los egresos de los días 27 (<code>-$1,200.00</code>), 28 (<code>-$1,000.00</code>) y 29 (<code>-$700.00</code>) hasta <code>$1,600.00 MXN</code>, y el día 30 sin movimientos conserva el mismo cierre.</div>
+        <div class="qa-item"><strong>4. Comprobación vs. balance</strong><code>openingBalance ($1,000.00) + totalIncome ($3,500.00) - totalExpense ($2,900.00) = $1,600.00 MXN</code>, idéntico punto a punto al último valor de la línea global y a <code>generalBalance.closingBalance</code>.</div>
+      </div>
+    </figure>
+  </section>
+
+  <!-- 8.5 VALIDACIÓN G01 A G10 + PROBLEMAS RESUELTOS -->
+  <section class="page-break">
+    <h2>8.5 Validación de casos G01 a G10 y problemas resueltos</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:52px">ID</th>
+          <th style="width:26%">Escenario validado</th>
+          <th>Resultado observado</th>
+          <th style="width:82px">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>G01</strong></td><td>Banco (Control 26–30 oct)</td><td>Apertura <code>1000.00</code>, 5 puntos diarios, cierre exacto en <code>1800.00 MXN</code>.</td><td><span class="badge ok">PASSED</span></td></tr>
+        <tr><td><strong>G02</strong></td><td>Caja en rojo (Control 26–30 oct)</td><td>Cierre en <code>-200.00 MXN</code>, resaltada en rojo en Gráfica 1, Gráfica 2 y tabla.</td><td><span class="badge ok">PASSED</span></td></tr>
+        <tr><td><strong>G03</strong></td><td>Ahorro sin movimientos</td><td>Devuelve 5 puntos consecutivos en <code>0.00</code> sin errores ni huecos de fecha.</td><td><span class="badge ok">PASSED</span></td></tr>
+        <tr><td><strong>G04</strong></td><td>Global Control punto a punto</td><td>Serie <code>4500.00 → 3300.00 → 2300.00 → 1600.00 → 1600.00</code>; cierre <code>1600.00 MXN</code>.</td><td><span class="badge ok">PASSED</span></td></tr>
+        <tr><td><strong>G05</strong></td><td>Cambio de período (oct → nov)</td><td>Al cambiar al período Demo <code>1–30 nov</code> se destruyen instancias previas sin encimar gráficas y dibuja 30 días continuos.</td><td><span class="badge ok">PASSED</span></td></tr>
+        <tr><td><strong>G06</strong></td><td>Comparación cuentas vs. general</td><td>Gráfica 2 muestra cierres por cuenta (1 en rojo); suma de cierres igual a cierre general (<code>1600.00</code> / <code>48276.20</code>).</td><td><span class="badge ok">PASSED</span></td></tr>
+        <tr><td><strong>G07</strong></td><td>RBAC rol <code>CONSULTA</code></td><td>Lee gráficas, falla <code>createTransaction</code>; quitar <code>accounts.read</code> o <code>transactions.read</code> bloquea series.</td><td><span class="badge ok">PASSED</span></td></tr>
+        <tr><td><strong>G08</strong></td><td>Sin token / token inválido</td><td>Rechaza sin token, cabecera no Bearer, firma alterada y JWT expirado.</td><td><span class="badge ok">PASSED</span></td></tr>
+        <tr><td><strong>G09</strong></td><td>Aislamiento multiempresa</td><td>Cuenta ajena e inexistente devuelven el mismo mensaje genérico <code>"Cuenta no disponible"</code>.</td><td><span class="badge ok">PASSED</span></td></tr>
+        <tr><td><strong>G10</strong></td><td>Nuevo movimiento actualiza gráfica</td><td><code>createTransaction</code> (<code>200.00</code> INCOME el 30-oct en Banco); al pulsar <em>Actualizar</em> cambia barra (<code>0 → 200.00</code>) y saldo (<code>1800 → 2000.00</code>).</td><td><span class="badge ok">PASSED</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Apartado adicional — Suite automatizada Pytest (<code>evidencias/g00_pytest_passed.png</code>)</h3>
+    <p>Ejecución de <code>..\U3_Act3\venv\Scripts\python.exe -m pytest tests/test_graficas_act4.py -v</code> cubriendo G01–G10, exclusión de inactivos y rango inválido: <strong>13/13 pruebas PASSED (100%)</strong>.</p>
+
+    <h3>Problemas técnicos detectados y resueltos</h3>
+    <ul>
+      <li><strong>Extracción de <code>companyId</code> del JWT en <code>dashboard.html</code>:</strong> El backend firma el claim como <code>companyId</code> (camelCase), mientras el frontend buscaba <code>payload.company_id</code> y no invocaba la extracción tras el login; se corrigió leyendo <code>payload.companyId ?? payload.company_id</code> y sincronizando desde <code>generalBalance.companyId</code>.</li>
+      <li><strong>Prevención de fugas de memoria y superposición de canvas en Chart.js:</strong> Se encapsuló <code>GraficasModule</code> ejecutando <code>.destroy()</code> sobre cada instancia antes de redibujar y al cerrar sesión.</li>
+      <li><strong>Aritmética decimal sin errores de punto flotante:</strong> Todo el cálculo diario en <code>series.py</code> opera con <code>Decimal</code> cuantizado a <code>0.01</code> vía <code>moneda()</code>, garantizando igualdad exacta con <code>accountBalance</code> y <code>generalBalance</code>.</li>
+    </ul>
+  </section>
+
+  <!-- 8.6 APORTACIÓN POR INTEGRANTE -->
+  <section>
+    <h2>8.6 Tabla de aportación por integrante</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28%">Integrante</th>
+          <th style="width:22%">Rol / Área</th>
+          <th>Aportación técnica en Actividad 4</th>
+          <th style="width:12%">Participación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Albertos Sosa Danna Pamela</td>
+          <td>Backend &amp; Series GraphQL</td>
+          <td>Diseño de <code>app/series.py</code>, contrato Strawberry en <code>main.py</code> y validación de permisos <code>exigir_permisos_balance</code>.</td>
+          <td>[25%]</td>
+        </tr>
+        <tr>
+          <td>Cetzal Cetzal Astrit Airan</td>
+          <td>Datos reproducibles &amp; QA</td>
+          <td>Implementación de <code>preparar_actividad4.py</code>, verificación de totales en <code>datos_demo.md</code> y suite <code>test_graficas_act4.py</code>.</td>
+          <td>[25%]</td>
+        </tr>
+        <tr>
+          <td>Díaz Anduze Giovana Ruby</td>
+          <td>Frontend &amp; Chart.js</td>
+          <td>Integración de la vista <em>Gráficas</em> en <code>dashboard.html</code>, gráficas combinadas/comparativas, tooltips MXN y control RBAC en UI.</td>
+          <td>[25%]</td>
+        </tr>
+        <tr>
+          <td>Semino Alemán Venus Getsemani</td>
+          <td>Documentación &amp; Evidencias</td>
+          <td>Actualización de <code>operaciones.graphql</code>, variables de prueba, matriz de evidencias G01–G10 y reporte técnico para PDF.</td>
+          <td>[25%]</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 8.7 CONCLUSIÓN TÉCNICA -->
+  <section>
+    <h2>8.7 Conclusión técnica</h2>
+    <p>La separación de responsabilidades entre <code>app/series.py</code>, <code>app/balances.py</code>, <code>app/fechas.py</code> y <code>app/moneda.py</code> permitió incorporar series temporales diarias sin duplicar reglas de seguridad ni comprometer la precisión monetaria en <code>Decimal</code>. La concordancia exacta entre las gráficas de <strong>Chart.js</strong>, los 7 KPIs de <code>generalBalance</code> y las 12 pruebas automatizadas en <code>pytest</code> confirma que la plataforma visualiza de manera confiable los flujos diarios, detecta cuentas en rojo y mantiene estricto aislamiento multiempresa y control RBAC en tiempo real.</p>
+  </section>
+
+</main>
+</body>
+</html>

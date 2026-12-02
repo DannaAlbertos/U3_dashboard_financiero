@@ -6,6 +6,7 @@
 <title>finora · Dashboard</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root{--bg:#EEF0EC;--line:#E3E6E1;--ink:#111412;--ink2:#5B635D;--g7:#0E5C37;--g6:#16874F;--g1:#DDF1E5;--ol:#E3EBC1;--bl:#DCE7F5;--ye:#FBEFC3;--am:#8A5A00;--r6:#C62828;--r1:#FDE3E3;--fd:'Plus Jakarta Sans',system-ui,sans-serif;--fn:'Inter',system-ui,sans-serif;--star:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 *{box-sizing:border-box;margin:0}
@@ -149,6 +150,22 @@ tr.z td{color:#9AA09B}.amb{color:var(--am)}.fin{font-weight:700}.fin.red{color:v
 .mx-lists .on h4{color:var(--g7)}.mx-lists .off h4{color:var(--r6)}
 .mx-flag{font-family:monospace;font-size:13px;background:var(--bg);border-radius:8px;padding:2px 8px}
 .mx-notice{display:flex;align-items:center;gap:10px;background:var(--bl);color:#0C447C;border-radius:16px;padding:12px 16px;font-size:13px;font-weight:500}
+/* GRÁFICAS (U3 - Act 4) */
+.gr-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.gr-presets,.gr-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gr-tabs{border-bottom:1px solid var(--line);padding-bottom:12px}
+.gr-tabs .pill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px;font-weight:600}
+.gr-acc-bar{background:#fff;border-radius:20px;padding:16px 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.gr-acc-bar label{flex:1 1 260px;font-size:13px}
+.gr-acc-bar select{margin-top:4px}
+.gr-panel{display:grid;gap:24px}
+.gr-chart-card{background:#fff;border-radius:24px;padding:24px;display:grid;gap:14px}
+.gr-chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.gr-chart-head h3{font-size:18px;line-height:1.3;color:var(--ink)}
+.gr-chart-sub{font-size:13px;color:var(--ink2);margin-top:4px}
+.gr-canvas-wrap{position:relative;height:360px;width:100%}
+.gr-legend-note{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.gr-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.final{grid-column:1/-1}}
 @media(max-width:760px){#dash{flex-direction:column}aside{width:auto;position:static;height:auto;min-height:0}.hi{font-size:26px}}
 </style>
@@ -186,6 +203,7 @@ tr.z td{color:#9AA09B}.amb{color:var(--am)}.fin{font-weight:700}.fin.red{color:v
     <div class="logo"><i class="ti ti-leaf"></i>finora</div>
     <div class="sec">Financiero</div>
     <button class="nv on" data-route="financiero"><i class="ti ti-layout-dashboard"></i>Dashboard financiero</button>
+    <button class="nv" data-route="graficas" data-perm="accounts.read,transactions.read"><i class="ti ti-chart-bar"></i>Gráficas</button>
     <div class="sec">Administración</div>
     <button class="nv" data-route="usuarios" data-perm="company.users.read"><i class="ti ti-users"></i>Usuarios</button>
     <button class="nv" data-route="cuentas"><i class="ti ti-credit-card"></i>Cuentas</button>
@@ -214,6 +232,95 @@ tr.z td{color:#9AA09B}.amb{color:var(--am)}.fin{font-weight:700}.fin.red{color:v
       <section id="kpis" class="kpis"></section>
       <section id="risk" class="risk"></section>
       <section id="detail" class="card"></section>
+    </section>
+
+    <!-- ======= VISTA: GRÁFICAS ======= -->
+    <section id="v-graficas" class="view" hidden>
+      <header>
+        <div>
+          <h1 class="hi" style="font-size:30px">Gráficas financieras</h1>
+          <p style="color:var(--ink2);margin-top:4px;font-size:14px">Comportamiento diario de flujos y comparación de saldos</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="gr-currency" class="chip dark">MXN</span>
+          <span class="av" id="av3">?</span>
+        </div>
+      </header>
+      <section class="ctl">
+        <div class="fw">
+          <label class="df"><i class="ti ti-calendar"></i><span><small>Desde</small><input id="gr-from" type="date" value="2026-10-26"></span></label>
+          <span id="gr-fh" style="position:absolute;top:100%;left:16px;margin-top:3px;color:var(--r6);font-size:12px;white-space:nowrap"></span>
+        </div>
+        <div class="fw">
+          <label class="df"><i class="ti ti-calendar"></i><span><small>Hasta</small><input id="gr-to" type="date" value="2026-10-30"></span></label>
+        </div>
+        <button id="gr-go" class="btn dark" type="button"><i class="ti ti-refresh"></i>Actualizar</button>
+        <div class="gr-presets" aria-label="Accesos rápidos de período">
+          <button type="button" class="pill" data-gr-preset="control">Control: 26-30 oct</button>
+          <button type="button" class="pill" data-gr-preset="demo">Demo: 1-30 nov</button>
+        </div>
+      </section>
+      <div class="gr-tabs" role="tablist" aria-label="Vistas de gráficas">
+        <button type="button" class="pill on" data-gr-tab="cuenta" role="tab" aria-selected="true"><i class="ti ti-credit-card"></i>Por cuenta</button>
+        <button type="button" class="pill" data-gr-tab="empresa" role="tab" aria-selected="false"><i class="ti ti-building-bank"></i>Empresa</button>
+      </div>
+      <div id="gr-bn"></div>
+
+      <!-- Sub-pestaña: Por cuenta -->
+      <div id="gr-panel-cuenta" class="gr-panel">
+        <div class="gr-acc-bar">
+          <label>Cuenta
+            <select class="inp" id="gr-acc" aria-label="Seleccionar cuenta"></select>
+          </label>
+          <div id="gr-acc-chips" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div>
+        </div>
+
+        <article class="gr-chart-card">
+          <div class="gr-chart-head">
+            <div>
+              <h3 id="gr-c1-title">¿Cómo variaron los ingresos, egresos y el saldo acumulado diario de la cuenta?</h3>
+              <p id="gr-c1-sub" class="gr-chart-sub"></p>
+            </div>
+            <span class="chip n">MXN</span>
+          </div>
+          <div id="gr-c1-state"></div>
+          <div id="gr-c1-wrap" class="gr-canvas-wrap"><canvas id="gr-chart-account"></canvas></div>
+        </article>
+
+        <article class="gr-chart-card">
+          <div class="gr-chart-head">
+            <div>
+              <h3 id="gr-c2-title">¿Cómo se compara el saldo inicial contra el saldo final de cada cuenta?</h3>
+              <p id="gr-c2-sub" class="gr-chart-sub"></p>
+            </div>
+            <span class="chip n">MXN</span>
+          </div>
+          <div class="gr-legend-note">
+            <span><i class="gr-dot" style="background:#3B82F6"></i>Saldo inicial (≥ 0)</span>
+            <span><i class="gr-dot" style="background:#16874F"></i>Saldo final (≥ 0)</span>
+            <span><i class="gr-dot" style="background:#C62828"></i>Saldo en rojo (&lt; 0)</span>
+          </div>
+          <div id="gr-c2-state"></div>
+          <div id="gr-c2-wrap" class="gr-canvas-wrap"><canvas id="gr-chart-compare"></canvas></div>
+        </article>
+      </div>
+
+      <!-- Sub-pestaña: Empresa -->
+      <div id="gr-panel-empresa" class="gr-panel" hidden>
+        <section id="gr-kpis" class="kpis"></section>
+        <section id="gr-risk" class="risk"></section>
+        <article class="gr-chart-card">
+          <div class="gr-chart-head">
+            <div>
+              <h3 id="gr-c3-title">¿Cómo evolucionaron los ingresos, egresos y el saldo acumulado global de la empresa?</h3>
+              <p id="gr-c3-sub" class="gr-chart-sub"></p>
+            </div>
+            <span class="chip n">MXN</span>
+          </div>
+          <div id="gr-c3-state"></div>
+          <div id="gr-c3-wrap" class="gr-canvas-wrap"><canvas id="gr-chart-company"></canvas></div>
+        </article>
+      </div>
     </section>
 
     <!-- ======= VISTA: USUARIOS ======= -->
@@ -364,6 +471,8 @@ const QL_SIGNUP = `mutation($company:String!,$name:String!,$email:String!,$passw
 
 // Financiero
 const QB = `query($from:Date!,$to:Date!){generalBalance(fromDate:$from,toDate:$to){companyId currency fromDate toDate openingBalance totalIncome totalExpense profit closingBalance isInRed accountsInRed accounts{accountId accountName isActive openingBalance totalIncome totalExpense profit closingBalance isInRed}}}`;
+const Q_SERIES_ACCOUNT = `query($accountId:ID!,$from:Date!,$to:Date!){accountFinancialSeries(accountId:$accountId,fromDate:$from,toDate:$to){accountId accountName currency fromDate toDate openingBalance closingBalance points{date totalIncome totalExpense net balance}}}`;
+const Q_SERIES_COMPANY = `query($from:Date!,$to:Date!){companyFinancialSeries(fromDate:$from,toDate:$to){companyId currency fromDate toDate openingBalance closingBalance points{date totalIncome totalExpense net balance}}}`;
 
 // Usuarios — companyUsers devuelve userName, userEmail, roleName, isAdmin, isActive
 const QU = `query{companyUsers{id userId isAdmin isActive userName userEmail roleName role{id code name}}}`;
@@ -415,8 +524,8 @@ function loadPerms(){ try{ userPerms=new Set(JSON.parse(sessionStorage.getItem('
 function applyPermVisibility(root){
   root = root || document;
   root.querySelectorAll('[data-perm]').forEach(el => {
-    const p = el.dataset.perm;
-    if(p && !hasPerms(p)) el.hidden = true;
+    const reqs = (el.dataset.perm||'').split(',').map(s=>s.trim()).filter(Boolean);
+    if(reqs.length && !reqs.every(hasPerms)) el.hidden = true;
     else el.hidden = false;
   });
 }
@@ -453,18 +562,20 @@ async function fetchPerms(){
 /* ===================================================================
    NAVEGACIÓN
    =================================================================== */
-const views = ['financiero','usuarios','cuentas','conceptos','roles'];
+const views = ['financiero','graficas','usuarios','cuentas','conceptos','roles'];
 async function navigate(route){
   if(getToken()) await fetchPerms().catch(()=>{});
   applyPermVisibility($('#dash'));
   if ((route === 'roles' && !hasPerms('roles.read')) ||
-      (route === 'usuarios' && !hasPerms('company.users.read'))) {
+      (route === 'usuarios' && !hasPerms('company.users.read')) ||
+      (route === 'graficas' && !(hasPerms('accounts.read') && hasPerms('transactions.read')))) {
     route = 'financiero';
   }
   views.forEach(v => { const el = $(`#v-${v}`); if(el) el.hidden = (v!==route); });
   $$('.nv[data-route]').forEach(b => b.classList.toggle('on', b.dataset.route===route));
   sessionStorage.setItem('route', route);
-  if(route==='usuarios') loadUsuarios();
+  if(route==='graficas') GraficasModule.load();
+  else if(route==='usuarios') loadUsuarios();
   else if(route==='cuentas') loadCuentas();
   else if(route==='conceptos') loadConceptos();
   else if(route==='roles') RolesMatrixModule.load();
@@ -479,6 +590,7 @@ function view(section){
 
 function logout(msg){
   sessionStorage.clear(); userPerms=new Set();
+  if(typeof GraficasModule!=='undefined') GraficasModule.reset();
   view('login');
   if(msg) $('#lb').innerHTML=`<div class="bn e"><i class="ti ti-alert-circle"></i><span>${esc(msg)}</span></div>`;
 }
@@ -493,7 +605,7 @@ async function start(){
   if(getToken()) await fetchPerms().catch(()=>{});
   loadPerms();
   const initials = (u.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  $('#av').textContent = initials; $('#av2').textContent = initials;
+  $('#av').textContent = initials; $('#av2').textContent = initials; if($('#av3')) $('#av3').textContent = initials;
   $('#ue').textContent = u.email||'';
   const h = new Date().getHours();
   const greeting = h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
@@ -523,6 +635,7 @@ async function loadFinanciero(){
   $('#fh').textContent=''; banner('','');
   try{
     const d = (await gql(QB,{from,to})).generalBalance;
+    if(d?.companyId) sessionStorage.setItem('company_id', String(d.companyId));
     renderKpis(d); renderDetail(d);
     if(!d.accounts.length) banner('i','Esta empresa aún no tiene cuentas con movimientos.');
     else if(d.accounts.every(a=>isZero(a.totalIncome)&&isZero(a.totalExpense))) banner('i',`Sin movimientos entre ${from} y ${to}.`);
@@ -734,8 +847,10 @@ async function refreshSessionPermissions(){
   applyPermVisibility($('#dash'));
   const route = sessionStorage.getItem('route') || 'financiero';
   if((route==='usuarios' && !hasPerms('company.users.read')) ||
-     (route==='roles' && !hasPerms('roles.read'))) return navigate('financiero');
+     (route==='roles' && !hasPerms('roles.read')) ||
+     (route==='graficas' && !(hasPerms('accounts.read') && hasPerms('transactions.read')))) return navigate('financiero');
   if(anteriores !== [...userPerms].sort().join(',')) {
+    if(route==='graficas') await GraficasModule.load();
     if(route==='usuarios') await loadUsuarios();
     if(route==='roles') RolesMatrixModule.refreshAccess();
   }
@@ -1379,6 +1494,422 @@ const RolesMatrixModule = (() => {
 })();
 
 /* ===================================================================
+   GRÁFICAS FINANCIERAS (U3 - Act 4)
+   =================================================================== */
+const GraficasModule = (() => {
+  let _tab = 'cuenta';
+  let _bound = false;
+  let _chartAccount = null;
+  let _chartCompare = null;
+  let _chartCompany = null;
+  let _accounts = [];
+  let _loadSeq = 0;
+
+  const PRESETS = {
+    control: { from: '2026-10-26', to: '2026-10-30' },
+    demo:    { from: '2026-11-01', to: '2026-11-30' },
+  };
+
+  function destroyChart(refName) {
+    if (refName === 'account' && _chartAccount) { _chartAccount.destroy(); _chartAccount = null; }
+    if (refName === 'compare' && _chartCompare) { _chartCompare.destroy(); _chartCompare = null; }
+    if (refName === 'company' && _chartCompany) { _chartCompany.destroy(); _chartCompany = null; }
+  }
+
+  function destroyAll() {
+    destroyChart('account');
+    destroyChart('compare');
+    destroyChart('company');
+  }
+
+  function fmtMxn(val) {
+    return '$' + money(val) + ' MXN';
+  }
+
+  function setBanner(type, msg) {
+    $('#gr-bn').innerHTML = msg
+      ? `<div class="bn ${type}"><i class="ti ti-${type === 'e' ? 'alert-circle' : 'info-circle'}"></i><span>${esc(msg)}</span></div>`
+      : '';
+  }
+
+  function setBoxState(prefix, html, showCanvas) {
+    $(`#${prefix}-state`).innerHTML = html || '';
+    $(`#${prefix}-wrap`).hidden = !showCanvas;
+  }
+
+  function validateDates() {
+    const from = $('#gr-from').value;
+    const to = $('#gr-to').value;
+    if (!from || !to) {
+      $('#gr-fh').textContent = 'Selecciona ambas fechas';
+      return null;
+    }
+    if (from > to) {
+      $('#gr-fh').textContent = 'La fecha inicial no puede ser mayor a la final';
+      return null;
+    }
+    $('#gr-fh').textContent = '';
+    return { from, to };
+  }
+
+  function syncPresetPills() {
+    const from = $('#gr-from').value;
+    const to = $('#gr-to').value;
+    $$('[data-gr-preset]').forEach(btn => {
+      const p = PRESETS[btn.dataset.grPreset];
+      btn.classList.toggle('on', Boolean(p && p.from === from && p.to === to));
+    });
+  }
+
+  function switchTab(tab) {
+    _tab = tab;
+    $$('[data-gr-tab]').forEach(b => {
+      const on = b.dataset.grTab === tab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('#gr-panel-cuenta').hidden = tab !== 'cuenta';
+    $('#gr-panel-empresa').hidden = tab !== 'empresa';
+    load();
+  }
+
+  function bind() {
+    if (_bound) return;
+    _bound = true;
+    $('#gr-go').onclick = () => load();
+    $('#gr-from').onchange = () => syncPresetPills();
+    $('#gr-to').onchange = () => syncPresetPills();
+    $('#gr-acc').onchange = () => {
+      const rango = validateDates();
+      if (rango) loadAccountSeries(rango.from, rango.to, ++_loadSeq);
+    };
+    $$('[data-gr-preset]').forEach(btn => {
+      btn.onclick = () => {
+        const p = PRESETS[btn.dataset.grPreset];
+        if (!p) return;
+        $('#gr-from').value = p.from;
+        $('#gr-to').value = p.to;
+        syncPresetPills();
+        load();
+      };
+    });
+    $$('[data-gr-tab]').forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.grTab);
+    });
+  }
+
+  function ensureChartJs(prefix) {
+    if (typeof window.Chart !== 'function') {
+      setBoxState(prefix, `<div class="bn e"><i class="ti ti-alert-circle"></i><span>No se pudo cargar Chart.js desde el CDN. Verifica tu conexión a internet.</span></div>`, false);
+      return false;
+    }
+    return true;
+  }
+
+  function buildComboConfig(points, balanceLabel) {
+    const labels = points.map(p => p.date);
+    const incomes = points.map(p => Number(p.totalIncome));
+    const expenses = points.map(p => Number(p.totalExpense));
+    const balances = points.map(p => Number(p.balance));
+
+    return {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            type: 'line',
+            label: balanceLabel,
+            data: balances,
+            borderColor: '#111412',
+            backgroundColor: '#111412',
+            borderWidth: 2.5,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            tension: 0.15,
+            order: 0,
+          },
+          {
+            type: 'bar',
+            label: 'Ingresos diarios (MXN)',
+            data: incomes,
+            backgroundColor: 'rgba(22, 135, 79, 0.78)',
+            borderColor: '#0E5C37',
+            borderWidth: 1,
+            borderRadius: 4,
+            order: 1,
+          },
+          {
+            type: 'bar',
+            label: 'Egresos diarios (MXN)',
+            data: expenses,
+            backgroundColor: 'rgba(217, 72, 15, 0.78)',
+            borderColor: '#C62828',
+            borderWidth: 1,
+            borderRadius: 4,
+            order: 2,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { color: '#111412', usePointStyle: true, font: { family: 'Inter, sans-serif', size: 12 } },
+          },
+          tooltip: {
+            callbacks: {
+              label: ctx => `${ctx.dataset.label}: ${fmtMxn(ctx.parsed.y)}`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Fecha (UTC)', color: '#5B635D', font: { weight: '600' } },
+            ticks: { color: '#5B635D', maxRotation: 45, minRotation: 0 },
+            grid: { display: false },
+          },
+          y: {
+            title: { display: true, text: 'Monto (MXN)', color: '#5B635D', font: { weight: '600' } },
+            ticks: {
+              color: '#5B635D',
+              callback: v => '$' + money(v),
+            },
+            grid: { color: '#E3E6E1' },
+          },
+        },
+      },
+    };
+  }
+
+  function renderAccountChart(serie) {
+    destroyChart('account');
+    const currency = serie.currency || 'MXN';
+    $('#gr-currency').textContent = currency;
+    $('#gr-c1-title').textContent = `¿Cómo variaron los ingresos, egresos y el saldo acumulado diario de ${serie.accountName}?`;
+    $('#gr-c1-sub').textContent = `Período: ${serie.fromDate} al ${serie.toDate} · Moneda: ${currency} · Saldo inicial: ${fmtMxn(serie.openingBalance)} · Saldo final: ${fmtMxn(serie.closingBalance)}`;
+
+    const closingNum = Number(serie.closingBalance);
+    $('#gr-acc-chips').innerHTML = `
+      <span class="chip n">Inicial: <b>${fmtMxn(serie.openingBalance)}</b></span>
+      <span class="chip ${closingNum < 0 ? 'r' : 'g'}">Cierre: <b>${fmtMxn(serie.closingBalance)}</b></span>`;
+
+    if (!serie.points || !serie.points.length) {
+      setBoxState('gr-c1', `<div class="msg"><span class="shape"><i class="ti ti-chart-bar"></i></span><h3>Sin datos</h3><p>No hay puntos disponibles en el rango seleccionado.</p></div>`, false);
+      return;
+    }
+
+    const sinMovs = serie.points.every(p => isZero(p.totalIncome) && isZero(p.totalExpense));
+    const aviso = sinMovs
+      ? `<div class="bn i"><i class="ti ti-info-circle"></i><span>La cuenta "${esc(serie.accountName)}" no registra movimientos entre ${esc(serie.fromDate)} y ${esc(serie.toDate)} (valores diarios en $0.00 MXN).</span></div>`
+      : '';
+    if (!ensureChartJs('gr-c1')) return;
+    setBoxState('gr-c1', aviso, true);
+    _chartAccount = new window.Chart($('#gr-chart-account').getContext('2d'), buildComboConfig(serie.points, 'Saldo acumulado (MXN)'));
+  }
+
+  function renderCompareChart(balance) {
+    destroyChart('compare');
+    const currency = balance.currency || 'MXN';
+    $('#gr-c2-title').textContent = '¿Cómo se compara el saldo inicial contra el saldo final de cada cuenta?';
+    $('#gr-c2-sub').textContent = `Período: ${balance.fromDate} al ${balance.toDate} · Moneda: ${currency} · Cuentas activas: ${balance.accounts.length}`;
+
+    if (!balance.accounts || !balance.accounts.length) {
+      setBoxState('gr-c2', `<div class="msg"><span class="shape"><i class="ti ti-building-bank"></i></span><h3>Sin cuentas activas</h3><p>Registra al menos una cuenta activa para comparar saldos iniciales y finales.</p></div>`, false);
+      return;
+    }
+    if (!ensureChartJs('gr-c2')) return;
+    setBoxState('gr-c2', '', true);
+
+    const labels = balance.accounts.map(a => a.accountName);
+    const openings = balance.accounts.map(a => Number(a.openingBalance));
+    const closings = balance.accounts.map(a => Number(a.closingBalance));
+
+    _chartCompare = new window.Chart($('#gr-chart-compare').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Saldo inicial (MXN)',
+            data: openings,
+            backgroundColor: openings.map(v => v < 0 ? '#C62828' : '#3B82F6'),
+            borderColor: openings.map(v => v < 0 ? '#9B1C1C' : '#1D4ED8'),
+            borderWidth: 1,
+            borderRadius: 6,
+          },
+          {
+            label: 'Saldo final (MXN)',
+            data: closings,
+            backgroundColor: closings.map(v => v < 0 ? '#C62828' : '#16874F'),
+            borderColor: closings.map(v => v < 0 ? '#9B1C1C' : '#0E5C37'),
+            borderWidth: 1,
+            borderRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { color: '#111412', font: { family: 'Inter, sans-serif', size: 12 } },
+          },
+          tooltip: {
+            callbacks: {
+              label: ctx => {
+                const v = ctx.parsed.y;
+                return `${ctx.dataset.label}: ${fmtMxn(v)}${v < 0 ? ' (En rojo)' : ''}`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Cuenta', color: '#5B635D', font: { weight: '600' } },
+            ticks: { color: '#111412' },
+            grid: { display: false },
+          },
+          y: {
+            title: { display: true, text: 'Saldo (MXN)', color: '#5B635D', font: { weight: '600' } },
+            ticks: {
+              color: '#5B635D',
+              callback: v => '$' + money(v),
+            },
+            grid: { color: '#E3E6E1' },
+          },
+        },
+      },
+    });
+  }
+
+  function renderCompanyKpisAndChart(balance, serie) {
+    destroyChart('company');
+    const currency = balance.currency || serie.currency || 'MXN';
+    $('#gr-currency').textContent = currency;
+
+    $('#gr-kpis').innerHTML = K.map(([l, k, ic, c]) => `
+      <article class="k ${c}"><div class="kt"><i class="ti ti-${ic}"></i></div><p>${esc(l)}</p>
+      <strong>${money(balance[k])}</strong></article>`).join('');
+    $('#gr-risk').hidden = false;
+    $('#gr-risk').innerHTML = `<h2 style="font-size:18px;margin-right:8px">Estado de riesgo</h2>
+      <span class="chip ${balance.isInRed ? 'r' : 'g'}"><i class="ti ti-${balance.isInRed ? 'trending-down' : 'trending-up'}"></i>General en rojo: ${balance.isInRed ? 'Sí' : 'No'}</span>
+      <span class="chip ${balance.accountsInRed ? 'r' : 'g'}"><i class="ti ti-${balance.accountsInRed ? 'alert-circle' : 'circle-check'}"></i>Cuentas en rojo: <b>${balance.accountsInRed}</b></span>`;
+
+    $('#gr-c3-title').textContent = '¿Cómo evolucionaron los ingresos, egresos y el saldo acumulado global de la empresa?';
+    $('#gr-c3-sub').textContent = `Período: ${serie.fromDate} al ${serie.toDate} · Moneda: ${currency} · Apertura: ${fmtMxn(serie.openingBalance)} · Cierre: ${fmtMxn(serie.closingBalance)}`;
+
+    if (!serie.points || !serie.points.length) {
+      setBoxState('gr-c3', `<div class="msg"><span class="shape"><i class="ti ti-chart-line"></i></span><h3>Sin datos</h3><p>No hay puntos disponibles en el rango seleccionado.</p></div>`, false);
+      return;
+    }
+
+    const sinMovs = serie.points.every(p => isZero(p.totalIncome) && isZero(p.totalExpense));
+    const aviso = sinMovs
+      ? `<div class="bn i"><i class="ti ti-info-circle"></i><span>Sin movimientos globales entre ${esc(serie.fromDate)} y ${esc(serie.toDate)} (flujos diarios en $0.00 MXN).</span></div>`
+      : '';
+    if (!ensureChartJs('gr-c3')) return;
+    setBoxState('gr-c3', aviso, true);
+    _chartCompany = new window.Chart($('#gr-chart-company').getContext('2d'), buildComboConfig(serie.points, 'Saldo acumulado global (MXN)'));
+  }
+
+  async function loadAccountSeries(from, to, seq) {
+    const accountId = $('#gr-acc').value;
+    if (!accountId) {
+      destroyChart('account');
+      $('#gr-acc-chips').innerHTML = '';
+      setBoxState('gr-c1', `<div class="msg"><span class="shape"><i class="ti ti-credit-card"></i></span><h3>Sin cuentas activas</h3><p>No hay cuentas activas disponibles para graficar.</p></div>`, false);
+      return;
+    }
+    setBoxState('gr-c1', `<div class="msg"><p style="color:var(--ink2)">Cargando serie de la cuenta…</p></div>`, false);
+    try {
+      const res = await gql(Q_SERIES_ACCOUNT, { accountId, from, to });
+      if (seq !== _loadSeq) return;
+      renderAccountChart(res.accountFinancialSeries);
+    } catch (x) {
+      if (seq !== _loadSeq) return;
+      destroyChart('account');
+      setBoxState('gr-c1', `<div class="bn e"><i class="ti ti-alert-circle"></i><span>${esc(x.gql ? x.msg : 'No se pudo cargar la serie de la cuenta.')}</span></div>`, false);
+    }
+  }
+
+  async function load() {
+    bind();
+    syncPresetPills();
+    const rango = validateDates();
+    if (!rango) return;
+    const { from, to } = rango;
+    const seq = ++_loadSeq;
+    setBanner('', '');
+
+    if (!(hasPerms('accounts.read') && hasPerms('transactions.read'))) {
+      destroyAll();
+      setBanner('e', 'Tu usuario no tiene permisos (accounts.read y transactions.read) para ver las gráficas.');
+      return;
+    }
+
+    try {
+      tryExtractCompanyFromToken();
+      if (_tab === 'cuenta') {
+        setBoxState('gr-c1', `<div class="msg"><p style="color:var(--ink2)">Cargando gráfica…</p></div>`, false);
+        setBoxState('gr-c2', `<div class="msg"><p style="color:var(--ink2)">Cargando comparación…</p></div>`, false);
+
+        const balRes = await gql(QB, { from, to });
+        if (seq !== _loadSeq) return;
+        const balance = balRes.generalBalance;
+        if (balance?.companyId) sessionStorage.setItem('company_id', String(balance.companyId));
+        const companyId = getCompanyId() || String(balance.companyId || '1');
+
+        const accRes = await gql(QA, { companyId });
+        if (seq !== _loadSeq) return;
+        _accounts = (accRes.accounts || []).filter(a => a.isActive);
+
+        const sel = $('#gr-acc');
+        const prev = sel.value;
+        sel.innerHTML = _accounts.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (${ACCT_LABEL[a.accountType] || a.accountType})</option>`).join('');
+        if (_accounts.some(a => String(a.id) === String(prev))) sel.value = prev;
+
+        renderCompareChart(balance);
+        await loadAccountSeries(from, to, seq);
+      } else {
+        $('#gr-kpis').innerHTML = '';
+        $('#gr-risk').hidden = true;
+        setBoxState('gr-c3', `<div class="msg"><p style="color:var(--ink2)">Cargando comportamiento global…</p></div>`, false);
+
+        const [balRes, serRes] = await Promise.all([
+          gql(QB, { from, to }),
+          gql(Q_SERIES_COMPANY, { from, to }),
+        ]);
+        if (seq !== _loadSeq) return;
+        const balance = balRes.generalBalance;
+        if (balance?.companyId) sessionStorage.setItem('company_id', String(balance.companyId));
+        renderCompanyKpisAndChart(balance, serRes.companyFinancialSeries);
+      }
+    } catch (x) {
+      if (seq !== _loadSeq) return;
+      destroyAll();
+      setBanner('e', x.gql ? x.msg : 'No se pudo conectar con el servidor GraphQL.');
+    }
+  }
+
+  return {
+    load,
+    reset: () => {
+      destroyAll();
+      _accounts = [];
+      if ($('#gr-acc')) $('#gr-acc').innerHTML = '';
+    },
+  };
+})();
+
+/* ===================================================================
    EVENTOS GLOBALES
    =================================================================== */
 // Navegación lateral
@@ -1400,6 +1931,7 @@ $('#lf').onsubmit=async e=>{
     // Intentar obtener el companyId desde el token (si el servidor lo devuelve en el payload)
     // Workaround: lo guardamos al hacer la primera query de accounts
     saveSession(r);
+    tryExtractCompanyFromToken();
     // Cargar permisos
     await fetchPerms().catch(()=>{});
     start();
@@ -1426,7 +1958,7 @@ $('#sf').onsubmit=async e=>{
     await gql(QL_SIGNUP,{company:co,name:nm,email:em,password:pw});
     creada=true;
     const r=(await gql(QL_LOGIN,{input:{email:em,password:pw}})).login;
-    saveSession(r); await fetchPerms().catch(()=>{}); $('#sf').reset(); start();
+    saveSession(r); tryExtractCompanyFromToken(); await fetchPerms().catch(()=>{}); $('#sf').reset(); start();
   } catch(x){
     if(creada){ $('#sf').reset(); $('#em').value=em; go('login'); $('#lb').innerHTML='<div class="bn o"><i class="ti ti-circle-check"></i><span>Cuenta creada. Inicia sesión para continuar.</span></div>'; }
     else msg('e',x.gql?(/registrad|existe|duplic/i.test(x.msg)?'Ese correo ya está registrado.':'No pudimos crear la cuenta.'):'No se pudo conectar con el servidor.');
@@ -1452,7 +1984,8 @@ function tryExtractCompanyFromToken(){
   if(!tk) return;
   try{
     const payload=JSON.parse(atob(tk.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-    if(payload.company_id) sessionStorage.setItem('company_id', String(payload.company_id));
+    const cid = payload.companyId ?? payload.company_id;
+    if(cid) sessionStorage.setItem('company_id', String(cid));
   } catch{}
 }
 

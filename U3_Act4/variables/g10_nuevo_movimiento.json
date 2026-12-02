@@ -1,0 +1,11 @@
+{
+  "input": {
+    "accountId": "5",
+    "conceptId": "5",
+    "transactionType": "INCOME",
+    "amount": "200.00",
+    "transactionDate": "2026-10-30T12:00:00Z",
+    "idempotencyKey": "g10-act4-banco-20261030-200",
+    "shortDescription": "G10 ingreso adicional 30 oct"
+  }
+}

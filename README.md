@@ -1,141 +1,66 @@
-# Dashboard Financiero (Unidad 3, Actividad 1)
+# Dashboard Financiero y Visualización Gráfica (Unidad 3 — Actividad 4 / #15)
 
-Sistema que muestra el balance financiero de una empresa.
+Sistema financiero multiempresa con control de acceso basado en roles (RBAC), precisión monetaria con `Decimal` y visualización gráfica diaria con **Chart.js**.
 
-- **Backend:** FastAPI + GraphQL (carpeta `U3_Act1`)
-- **Base de datos:** SQLite (archivo local `sistema.db`, no requiere instalar nada)
-- **Dashboard:** página web (`dashboard.html`)
-
-Los totales los calcula el backend. El dashboard solo los muestra.
+- **Backend activo (Actividad 4):** FastAPI + Strawberry GraphQL + SQLAlchemy (carpeta `U3_Act4/`)
+- **Base de datos:** SQLite (`U3_Act4/sistema.db`)
+- **Dashboard:** `dashboard.html` en la raíz del repositorio (`http://127.0.0.1:8000/graphql`)
 
 **Integrantes:**
-
-Albertos Sosa Danna Pamela 
-
-Cetzal Cetzal Astrit Airan 
-
-Díaz Anduze Giovana Ruby 
-
-Semino Alemán Venus Getsemani 
+- Albertos Sosa Danna Pamela
+- Cetzal Cetzal Astrit Airan
+- Díaz Anduze Giovana Ruby
+- Semino Alemán Venus Getsemani
 
 ## Puertos
 
 | Qué | Dirección |
 |---|---|
 | Backend | `http://127.0.0.1:8000` (GraphQL en `/graphql`) |
-| Dashboard | `http://127.0.0.1:5500` |
+| Dashboard | `http://127.0.0.1:5500/dashboard.html` |
 
-La base de datos es un archivo, así que no usa puerto.
+## Cómo ponerlo a funcionar (Actividad 4)
 
-## Antes de empezar
+> **Importante:** ejecuta los comandos del backend dentro de `U3_Act4/` usando `..\U3_Act3\venv\Scripts\python.exe`.
 
-Necesitas tener instalado:
-
-- Python 3.12
-- Git
-- VS Code con la extensión **Live Server**
-
-## Cómo ponerlo a funcionar
-
-> **Importante:** ejecuta todos los comandos desde la carpeta `U3_Act1`. La base de datos se crea en la carpeta donde corras los comandos; si los corres desde otra, se crea una base vacía distinta.
-
-### Paso 1. Descargar el proyecto
+### Paso 1. Cargar los datos de prueba reproducibles
 
 ```powershell
-git clone https://github.com/DannaAlbertos/U3_dashboard_financiero.git
-cd U3_dashboard_financiero
-git checkout feature/U3-Act1
-cd U3_Act1
+cd U3_Act4
+..\U3_Act3\venv\Scripts\python.exe preparar_actividad4.py
 ```
 
-### Paso 2. Instalar Python y las librerías
+### Paso 2. Encender el backend
 
 ```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+cd U3_Act4
+..\U3_Act3\venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-### Paso 3. Crear el archivo `.env`
+### Paso 3. Abrir el dashboard
+
+1. Abre `dashboard.html` en VS Code con **Open with Live Server**.
+2. Inicia sesión con cualquiera de estos usuarios:
+
+| Empresa | Rol | Correo | Contraseña |
+|---|---|---|---|
+| `Empresa Control Act4` | `ADMINISTRADOR` | `control.act4@example.com` | `Admin123!` |
+| `Empresa Control Act4` | `CONSULTA` | `consulta.act4@example.com` | `Consulta123!` |
+| `Empresa Demo Visualizacion` | `ADMINISTRADOR` | `demo.act4@example.com` | `Admin123!` |
+| `Empresa Demo Visualizacion` | `CONSULTA` | `consulta.demo4@example.com` | `Consulta123!` |
+
+3. En el menú lateral bajo **Financiero**, haz clic en **Gráficas** y prueba los accesos rápidos (`Control: 26-30 oct` y `Demo: 1-30 nov`) y las pestañas **Por cuenta** y **Empresa**.
+
+### Paso 4. Ejecutar pruebas automatizadas
 
 ```powershell
-copy ..\.env.example .env
+cd U3_Act4
+..\U3_Act3\venv\Scripts\python.exe -m pytest tests/test_graficas_act4.py -v
 ```
 
-Abre `.env` y reemplaza el valor de `JWT_SECRET` por una clave tuya. Puedes generarla así:
+## Totales esperados
 
-```powershell
-python -c "import secrets; print(secrets.token_hex(32))"
-```
+- **Empresa Control Act4 (`2026-10-26` al `2026-10-30`):** Inicial `1,000.00`, Ingresos `3,500.00`, Egresos `2,900.00`, Profit `600.00`, Final `1,600.00 MXN` (`Caja` en rojo con `-200.00 MXN`).
+- **Empresa Demo Visualizacion (`2026-11-01` al `2026-11-30`):** Inicial `20,600.00`, Ingresos `63,981.00`, Egresos `36,304.80`, Profit `27,676.20`, Final `48,276.20 MXN` (`Tarjeta Corporativa` en rojo con `-8,162.25 MXN`).
 
-Debe quedar así (sin espacios):
-
-```
-JWT_SECRET=la_clave_que_generaste
-```
-
-> El archivo `.env` es secreto. No se sube a GitHub ni va en el ZIP.
-
-### Paso 4. Cargar los datos de prueba
-
-```powershell
-python preparar_parte3.py
-```
-
-Esto crea el archivo `sistema.db` con dos usuarios de prueba:
-
-| Para qué | Correo | Contraseña |
-|---|---|---|
-| Ver datos | `parte3.ref@example.com` | `Admin123!` |
-| Probar empresa sin datos | `parte3.vacia@example.com` | `Admin123!` |
-
-### Paso 5. Encender el backend
-
-```powershell
-uvicorn app.main:app --reload
-```
-
-Debe aparecer `Uvicorn running on http://127.0.0.1:8000`. **Deja esta terminal abierta.**
-
-### Paso 6. Abrir el dashboard
-
-1. Abre `dashboard.html` en VS Code.
-2. Clic derecho y elige **Open with Live Server**.
-3. Inicia sesión con `parte3.ref@example.com` y `Admin123!`.
-
-> No abras el archivo con doble clic. Tiene que ser con Live Server, si no el navegador bloquea la conexión (CORS).
-
-## ¿Cómo sé que funciona?
-
-Elige el período **2026-10-26 al 2026-10-30**. Debes ver:
-
-| Indicador | Valor |
-|---|---|
-| Saldo inicial | 1,000.00 |
-| Ingresos | 3,500.00 |
-| Egresos | 2,900.00 |
-| Profit | 600.00 |
-| Saldo final | 1,600.00 |
-
-La cuenta **Caja** debe verse en **rojo** (-200.00).
-
-## Pruebas automáticas
-
-```powershell
-pytest -v
-```
-
-## Si algo falla
-
-| Error | Qué hacer |
-|---|---|
-| `Falta la variable de entorno JWT_SECRET` | Revisa el Paso 3: el archivo debe llamarse `.env` y estar en `U3_Act1` |
-| "Correo o contraseña incorrectos" | Ejecuta el Paso 4 desde `U3_Act1` |
-| `405 Method Not Allowed` en la terminal | Enciende el backend desde `U3_Act1` y abre el dashboard con Live Server |
-| `ModuleNotFoundError` | Activa el `venv` y repite `pip install -r requirements.txt` |
-| La base aparece vacía | Estás en otra carpeta. Ve a `U3_Act1` y repite el Paso 4 |
-| Quiero empezar de cero | Apaga el backend, borra `sistema.db` y repite el Paso 4 |
-
-## Evidencias
-
-Las capturas de pantalla están en [U3_ActividadI.docx](https://github.com/user-attachments/files/34819397/U3_ActividadI.docx)
+Consulta `U3_Act4/datos_demo.md`, `U3_Act4/evidencias.md` y `U3_Act4/reporte_actividad_15_equipo.html`.
