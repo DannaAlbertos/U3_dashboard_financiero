@@ -1,0 +1,58 @@
+ENTREGA — ACTIVIDAD 4
+
+Repositorio: https://github.com/DannaAlbertos/U3_dashboard_financiero
+Rama: main, actualizada con git pull origin main.
+Commit de referencia: 803386aedec04a82f775207f3575776df66b32e7.
+No se crearon ramas, worktrees, clones, commits ni push.
+No había cambios locales pendientes al comenzar.
+No se modificó código fuente: solo se agregaron archivos en evidencias/.
+
+ENTREGABLES (en esta carpeta)
+U3_Actividad4_Evidencias_Completo.docx — Word completado, portada y tabla originales, 13 capturas con descripciones.
+U3_Actividad4_Evidencias_Completo.pdf — versión PDF del Word, 16 páginas sin páginas vacías.
+demostracion_dashboard.mp4 — grabación real de Playwright, H.264, 1440x1080, 25 fps, 66.84 s, sin audio.
+g00_*.png a g10_*.png — once evidencias requeridas y dos capturas complementarias G07/G10.
+demostracion_dashboard.webm — grabación original del navegador.
+
+RESULTADOS REALES
+python -m pytest tests/test_graficas_act4.py -v: 13 passed, 3631 warnings, 13.53 s.
+python -m pytest -v (U3_Act4): 169 passed, 9346 warnings, 51.18 s.
+node --test tests/test_asignacion_roles_frontend.cjs: 1 passed, 0 failed.
+Playwright: 23 comprobaciones aprobadas y cero errores JavaScript.
+Las 13 pruebas de gráficas están incluidas en las 169 de la suite completa.
+
+RESUMEN DEL VIDEO
+00–03 s: salida real de pytest.
+03–14 s: Banco, Caja en rojo y Ahorro sin movimientos.
+14–17 s: indicadores y serie global de Control.
+17–25 s: cambio de octubre a noviembre y serie de 30 días.
+25–34 s: comparación de cuentas y cierre general de Demo.
+34–43 s: lectura con CONSULTA e intento de escritura rechazado.
+43–49 s: autenticación y aislamiento entre empresas.
+49–58 s: saldo anterior y registro real de ingreso por 200 MXN.
+58–67 s: actualización de la gráfica y cierre de Banco en 2000 MXN.
+
+AISLAMIENTO E INTEGRIDAD
+Backend U3_Act4/app.main:app y frontend dashboard.html sin cambios.
+SQLite se creó bajo /tmp; ruta exacta en ejecucion.json.
+Las pruebas del backend utilizaron bases SQLite en memoria.
+Se verificaron por SHA-256 las cuatro bases originales y los dos documentos originales: sin cambios.
+Los servidores y procesos utilizados para la entrega fueron cerrados.
+No se almacenaron JWT, contraseñas, HAR ni trazas de autenticación en las evidencias.
+
+REVISIÓN
+Se revisaron visualmente las 13 capturas y las 16 páginas del PDF exportado desde el Word.
+Se revisaron 67 fotogramas del MP4, uno por segundo, cubriendo toda la grabación.
+FFmpeg decodificó el video completo sin errores.
+Registros: pytest_graficas.txt, pytest_completo.txt, node_frontend.txt,
+verificaciones_playwright.json, revision_final.json e integridad_originales.json.
+Versiones del entorno: entorno_versiones.txt.
+Herramientas reproducibles: herramientas/capturar.py y herramientas/documento.py.
+
+OBSERVACIONES Y PENDIENTES
+No hay entregables pendientes ni pruebas fallidas.
+Persisten advertencias por datetime.utcnow() deprecado en el código existente.
+requirements.txt incluye httpx2, pero las pruebas importan httpx; se instaló httpx únicamente en el entorno temporal.
+El PDF técnico de referencia dice 12 pruebas en su conclusión y 13 en la sección de validación: la ejecución confirma 13.
+La línea acumulada de Caja es negra en el frontend; el indicador de saldo y la barra comparativa negativos son rojos. Se aclara en el Word final.
+G08 y G09 se capturaron mediante una consola auxiliar HTTP GraphQL con consultas y respuestas reales, manteniendo ocultos los encabezados de autenticación.

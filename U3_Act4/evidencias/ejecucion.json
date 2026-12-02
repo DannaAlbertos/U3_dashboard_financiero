@@ -1,0 +1,20 @@
+{
+  "backend": "U3_Act4/app.main:app",
+  "frontend": "dashboard.html",
+  "sqlite_temporal": "/tmp/act4-evidencias-clzjlhpa/sistema.db",
+  "commit": "803386aedec04a82f775207f3575776df66b32e7",
+  "capturas": [
+    "g00_pytest_passed",
+    "g01_banco_control",
+    "g02_caja_en_rojo",
+    "g03_ahorro_sin_movimientos",
+    "g04_empresa_control",
+    "g05_cambio_periodo_noviembre",
+    "g06_comparacion_cuentas_vs_general",
+    "g07_rol_consulta_graficas",
+    "g08_sin_token_rechazado",
+    "g09_aislamiento_otra_empresa",
+    "g10_nuevo_movimiento_actualiza_grafica"
+  ],
+  "verificaciones": 23
+}

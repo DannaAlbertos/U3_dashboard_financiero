@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- /tmp/act4-env/bin/python
+cachedir: .pytest_cache
+rootdir: /home/venus/UNI/Fundamentos-Arcquitectura/UNIDADIII/U3_dashboard_financiero/U3_Act4
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 13 items
+
+tests/test_graficas_act4.py::test_g01_banco_26_30_oct_cierra_en_1800 PASSED [  7%]
+tests/test_graficas_act4.py::test_g02_caja_26_30_oct_cierra_en_menos_200 PASSED [ 15%]
+tests/test_graficas_act4.py::test_g03_ahorro_sin_movimientos_cinco_puntos_en_cero PASSED [ 23%]
+tests/test_graficas_act4.py::test_g04_global_control_punto_a_punto_y_cierra_en_1600 PASSED [ 30%]
+tests/test_graficas_act4.py::test_g06_suma_cierres_por_cuenta_igual_closing_general[ctrl-rango0] PASSED [ 38%]
+tests/test_graficas_act4.py::test_g06_suma_cierres_por_cuenta_igual_closing_general[demo-rango1] PASSED [ 46%]
+tests/test_graficas_act4.py::test_g07_consulta_lee_graficas_pero_no_crea_movimientos_y_respeta_permisos PASSED [ 53%]
+tests/test_graficas_act4.py::test_g08_sin_token_o_token_invalido_rechazado PASSED [ 61%]
+tests/test_graficas_act4.py::test_g09_cuenta_ajena_o_inexistente_rechazada_sin_filtrar_datos PASSED [ 69%]
+tests/test_graficas_act4.py::test_demo_30_dias_consistencia_e_inactivos_excluidos PASSED [ 76%]
+tests/test_graficas_act4.py::test_rango_fechas_invertido_rechazado PASSED [ 84%]
+tests/test_graficas_act4.py::test_cuenta_desactivada_excluida_de_serie_empresa PASSED [ 92%]
+tests/test_graficas_act4.py::test_g10_nuevo_movimiento_valido_actualiza_barra_y_saldo PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../../../../../tmp/act4-env/lib/python3.14/site-packages/sqlalchemy/sql/schema.py:4362: 26 warnings
+tests/test_graficas_act4.py: 3605 warnings
+  /tmp/act4-env/lib/python3.14/site-packages/sqlalchemy/sql/schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 13 passed, 3631 warnings in 13.53s ======================

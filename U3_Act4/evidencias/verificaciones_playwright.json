@@ -1,0 +1,141 @@
+[
+  {
+    "comprobacion": "G01 Banco cierre",
+    "observado": 1800,
+    "esperado": 1800
+  },
+  {
+    "comprobacion": "G01 días",
+    "observado": 5,
+    "esperado": 5
+  },
+  {
+    "comprobacion": "G02 Caja cierre",
+    "observado": -200,
+    "esperado": -200
+  },
+  {
+    "comprobacion": "G03 Ahorro puntos",
+    "observado": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "esperado": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "comprobacion": "G04 serie global",
+    "observado": [
+      4500,
+      3300,
+      2300,
+      1600,
+      1600
+    ],
+    "esperado": [
+      4500,
+      3300,
+      2300,
+      1600,
+      1600
+    ]
+  },
+  {
+    "comprobacion": "G05 30 días",
+    "observado": 30,
+    "esperado": 30
+  },
+  {
+    "comprobacion": "G05 cierre",
+    "observado": 27625.25,
+    "esperado": 27625.25
+  },
+  {
+    "comprobacion": "G05 instancia anterior destruida",
+    "observado": true,
+    "esperado": true
+  },
+  {
+    "comprobacion": "G06 suma cierres",
+    "observado": 48276.2,
+    "esperado": 48276.2
+  },
+  {
+    "comprobacion": "G06 cuenta en rojo",
+    "observado": -8162.25,
+    "esperado": -8162.25
+  },
+  {
+    "comprobacion": "G06 cierre general",
+    "observado": 48276.2,
+    "esperado": 48276.2
+  },
+  {
+    "comprobacion": "G07 consulta lee gráfica",
+    "observado": 30,
+    "esperado": 30
+  },
+  {
+    "comprobacion": "G07 botón de crear cuenta oculto",
+    "observado": false,
+    "esperado": false
+  },
+  {
+    "comprobacion": "G07 escritura rechazada",
+    "observado": true,
+    "esperado": true
+  },
+  {
+    "comprobacion": "G08 sin token rechazado",
+    "observado": true,
+    "esperado": true
+  },
+  {
+    "comprobacion": "G08 token inválido rechazado",
+    "observado": true,
+    "esperado": true
+  },
+  {
+    "comprobacion": "G09 mensajes idénticos",
+    "observado": "Cuenta no disponible",
+    "esperado": "Cuenta no disponible"
+  },
+  {
+    "comprobacion": "G09 mensaje genérico",
+    "observado": "Cuenta no disponible",
+    "esperado": "Cuenta no disponible"
+  },
+  {
+    "comprobacion": "G10 cierre antes",
+    "observado": 1800,
+    "esperado": 1800
+  },
+  {
+    "comprobacion": "G10 ingreso registrado",
+    "observado": "200.00",
+    "esperado": "200.00"
+  },
+  {
+    "comprobacion": "G10 cierre después",
+    "observado": 2000,
+    "esperado": 2000
+  },
+  {
+    "comprobacion": "G10 ingreso día 30",
+    "observado": 200,
+    "esperado": 200
+  },
+  {
+    "comprobacion": "Errores JavaScript",
+    "observado": [],
+    "esperado": []
+  }
+]

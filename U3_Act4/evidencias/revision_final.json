@@ -1,0 +1,44 @@
+{
+  "originales": [
+    {
+      "archivo": "sistema.db",
+      "sin_cambios": true
+    },
+    {
+      "archivo": "actividad03_control_roles/sistema.db",
+      "sin_cambios": true
+    },
+    {
+      "archivo": "Actividad07/sistema.db",
+      "sin_cambios": true
+    },
+    {
+      "archivo": "U3_Act2/sistema.db",
+      "sin_cambios": true
+    },
+    {
+      "archivo": "/home/venus/UNI/Fundamentos-Arcquitectura/UNIDADIII/U3_dashboard_financiero/U3_Act4/U3_Actividad4_Evidencias.docx",
+      "sin_cambios": true
+    },
+    {
+      "archivo": "/home/venus/Downloads/Reporte Actividad 4 — Visualización gráfica de información financiera.pdf",
+      "sin_cambios": true
+    }
+  ],
+  "capturas_revisadas": 13,
+  "paginas_pdf_revisadas": 16,
+  "video": {
+    "duracion_segundos": 66.84,
+    "resolucion": "1440x1080",
+    "codec": "H.264",
+    "fps": 25,
+    "audio": false,
+    "revision_visual": "67 fotogramas, uno por segundo, cubriendo toda la grabación",
+    "decodificacion_completa": "sin errores"
+  },
+  "playwright": 23,
+  "pytest_graficas": 13,
+  "pytest_completo": 169,
+  "node_frontend": 1,
+  "sin_jwt_ni_passwords_en_textos": true
+}
